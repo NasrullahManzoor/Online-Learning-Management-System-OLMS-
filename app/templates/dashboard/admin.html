@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Command Center - LMS{% endblock %}
+
+{% block content %}
+<div class="theme-admin-wrap stage-3d">
+    <!-- Command Center Hero -->
+    <div class="theme-admin-hero p-4 p-md-5 mb-4 card-3d anim-pop">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 depth-pop">
+            <div>
+                <span class="badge bg-warning text-dark mb-2 float-badge">System Command Center</span>
+                <h2 class="fw-bold mb-1">Admin Control Panel</h2>
+                <p class="mb-0 opacity-75">Global overview of users, courses, enrollments, and quiz activity.</p>
+            </div>
+            <a href="{{ url_for('courses.list_courses') }}" class="btn btn-warning fw-semibold">View All Courses</a>
+        </div>
+    </div>
+
+    <!-- 3D Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card card-3d theme-admin-stat p-3 anim-pop anim-delay-1">
+                <div class="depth-pop">
+                    <div class="small opacity-75">Total Users</div>
+                    <div class="fs-3 stat-value counter-num" data-target="{{ total_users }}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card card-3d theme-admin-stat p-3 anim-pop anim-delay-1">
+                <div class="depth-pop">
+                    <div class="small opacity-75">Students</div>
+                    <div class="fs-3 stat-value counter-num" data-target="{{ total_students }}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card card-3d theme-admin-stat p-3 anim-pop anim-delay-2">
+                <div class="depth-pop">
+                    <div class="small opacity-75">Teachers</div>
+                    <div class="fs-3 stat-value counter-num" data-target="{{ total_teachers }}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card card-3d theme-admin-stat p-3 anim-pop anim-delay-2">
+                <div class="depth-pop">
+                    <div class="small opacity-75">Courses</div>
+                    <div class="fs-3 stat-value counter-num" data-target="{{ total_courses }}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card card-3d theme-admin-stat p-3 anim-pop anim-delay-3">
+                <div class="depth-pop">
+                    <div class="small opacity-75">Enrollments</div>
+                    <div class="fs-3 stat-value counter-num" data-target="{{ total_enrollments }}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card card-3d theme-admin-stat p-3 anim-pop anim-delay-4">
+                <div class="depth-pop">
+                    <div class="small opacity-75">Quiz Attempts</div>
+                    <div class="fs-3 stat-value counter-num" data-target="{{ total_attempts }}">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management Table -->
+    <div class="theme-admin-panel p-4 mb-4 anim-pop anim-delay-2">
+        <h4 class="fw-bold mb-3 text-warning">Manage Users</h4>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover table-3d align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td class="fw-semibold">{{ u.name }}</td>
+                            <td class="text-secondary">{{ u.email }}</td>
+                            <td>
+                                {% if u.role == 'admin' %}
+                                    <span class="badge bg-warning text-dark">Admin</span>
+                                {% elif u.role == 'teacher' %}
+                                    <span class="badge bg-info text-dark">Teacher</span>
+                                {% else %}
+                                    <span class="badge bg-success">Student</span>
+                                {% endif %}
+                            </td>
+                            <td class="small">{{ u.created_at.strftime('%d %b %Y') }}</td>
+                            <td>
+                                {% if u.id != current_user.id %}
+                                    <form method="POST" action="{{ url_for('dashboard.delete_user', user_id=u.id) }}"
+                                          onsubmit="return confirm('Delete user {{ u.name }}?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                {% else %}
+                                    <span class="small text-secondary">Current</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

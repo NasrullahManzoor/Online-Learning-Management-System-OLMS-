@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Enrolled Students - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('courses.course_detail', course_id=course.id) }}" class="btn btn-sm btn-outline-secondary">
+        ← Back to {{ course.title }}
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h3 class="mb-1">Enrolled Students</h3>
+        <p class="text-muted mb-3">
+            Course: <strong>{{ course.title }}</strong> · Total: <strong>{{ enrollments|length }}</strong>
+        </p>
+
+        {% if enrollments %}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Enrolled Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in enrollments %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ item.student.name }}</td>
+                                <td>{{ item.student.email }}</td>
+                                <td>{{ item.enrolled_at.strftime('%d %b %Y') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info mb-0">No students have enrolled in this course yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

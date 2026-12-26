@@ -1,0 +1,6 @@
+from flask import Blueprint
+
+# Courses features ke liye Blueprint
+courses_bp = Blueprint("courses", __name__, url_prefix="/courses")
+
+from app.courses import routes  # noqa: E402, F401

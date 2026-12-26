@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Results - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('courses.course_detail', course_id=course.id) }}" class="btn btn-sm btn-outline-secondary">
+        ← Back to {{ course.title }}
+    </a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4 text-center">
+        <h2 class="mb-2">{{ quiz.title }}</h2>
+        {% if latest_attempt %}
+            <h1 class="display-5 fw-bold text-primary mb-1">
+                {{ latest_attempt.score }} / {{ quiz.total_marks }}
+            </h1>
+            <p class="text-muted mb-3">Latest Score: <strong>{{ percentage }}%</strong></p>
+            <div class="alert alert-info mb-0 d-inline-block">
+                You have completed this quiz. Only your teacher can allow a retake.
+            </div>
+        {% else %}
+            <p class="text-muted mb-3">You have not attempted this quiz yet.</p>
+            <a href="{{ url_for('quizzes.attempt_quiz', quiz_id=quiz.id) }}" class="btn btn-primary">
+                Start Quiz ({{ quiz.time_limit }} min)
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

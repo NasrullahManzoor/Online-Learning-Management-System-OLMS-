@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LMS{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        body.lms-shell {
+            background-color: #f4f7fa;
+            color: #0f172a;
+        }
+
+        body.lms-shell.role-teacher-body {
+            background-color: #f1f5f9;
+        }
+
+        .lms-navbar {
+            padding: 0.7rem 0;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.14);
+        }
+
+        .lms-navbar.role-student {
+            background: linear-gradient(90deg, #059669 0%, #0d9488 100%);
+        }
+
+        .lms-navbar.role-teacher {
+            background: linear-gradient(90deg, #0f172a 0%, #1e2d6b 55%, #1e40af 100%);
+        }
+
+        .lms-navbar.role-admin {
+            background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        .lms-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: 0.3px;
+            color: #ffffff !important;
+        }
+
+        .lms-navbar .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            padding: 0.48rem 0.95rem !important;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .lms-navbar .nav-link:hover {
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .lms-navbar .nav-link.active-nav {
+            background: #ffffff;
+            color: #059669 !important;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+        }
+
+        .lms-navbar.role-teacher .nav-link.active-nav {
+            color: #1e3a8a !important;
+        }
+
+        .lms-navbar.role-admin .nav-link.active-nav {
+            color: #0f172a !important;
+        }
+
+        .nav-amber-badge {
+            background: #d97706;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            margin-left: 6px;
+            line-height: 1.2;
+        }
+
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 4px 10px 4px 5px;
+            border-radius: 999px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .user-avatar-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #0b3b36;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .lms-navbar.role-teacher .user-avatar-dot {
+            background: #312e81;
+        }
+
+        .role-pill-white {
+            background: #ffffff;
+            color: #059669;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            text-transform: capitalize;
+        }
+
+        .lms-navbar.role-teacher .role-pill-white {
+            color: #1e3a8a;
+        }
+
+        .lms-navbar.role-admin .role-pill-white {
+            color: #0f172a;
+        }
+
+        .logout-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lms-navbar.role-teacher .logout-link {
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 10px;
+            padding: 0.42rem 0.9rem !important;
+        }
+    </style>
+</head>
+<body class="lms-shell {% if current_user.is_authenticated and current_user.role == 'teacher' %}role-teacher-body{% endif %}">
+    {% set ep = request.endpoint or '' %}
+    <nav class="navbar navbar-expand-lg navbar-dark lms-navbar {% if current_user.is_authenticated and current_user.role == 'admin' %}role-admin{% elif current_user.is_authenticated and current_user.role == 'teacher' %}role-teacher{% else %}role-student{% endif %}">
+        <div class="container">
+            <a class="navbar-brand lms-brand" href="{{ url_for('home') }}">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10L12 5 2 10l10 5 10-5z"></path>
+                    <path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"></path>
+                </svg>
+                LMS
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto gap-lg-1 mt-2 mt-lg-0 ms-lg-3">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if ep.startswith('dashboard.') %}active-nav{% endif %}"
+                               href="{{ url_for('dashboard.index') }}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if ep.startswith('courses.') %}active-nav{% endif %}"
+                               href="{{ url_for('courses.list_courses') }}">Courses</a>
+                        </li>
+                        {% if current_user.role == 'student' %}
+                            <li class="nav-item">
+                                <a class="nav-link {% if ep == 'enrollments.my_courses' %}active-nav{% endif %}"
+                                   href="{{ url_for('enrollments.my_courses') }}">My Courses</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if ep == 'progress.my_progress' %}active-nav{% endif %}"
+                                   href="{{ url_for('progress.my_progress') }}">My Progress</a>
+                            </li>
+                        {% elif current_user.role == 'teacher' %}
+                            <li class="nav-item">
+                                <a class="nav-link d-inline-flex align-items-center {% if ep == 'enrollments.teacher_requests' %}active-nav{% endif %}"
+                                   href="{{ url_for('enrollments.teacher_requests') }}">
+                                    Enrollment Requests
+                                    {% if pending_requests_count is defined and pending_requests_count > 0 %}
+                                        <span class="nav-amber-badge">{{ pending_requests_count }}</span>
+                                    {% endif %}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2 mt-2 mt-lg-0">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item">
+                            <div class="user-chip">
+                                <span class="user-avatar-dot">{{ current_user.name[0]|upper }}</span>
+                                <span>{{ current_user.name }}</span>
+                                <span class="role-pill-white">{{ current_user.role }}</span>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link logout-link" href="{{ url_for('auth.logout') }}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                    <polyline points="16 17 21 12 16 7"></polyline>
+                                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                                </svg>
+                                Logout
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.register') }}">Sign Up</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4 mb-5 page-transition">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm border-0 rounded-3" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,306 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body.auth-body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(180deg, #2d1b69 0%, #5b2d82 32%, #9d4b8c 58%, #3c1f6e 100%);
+}
+
+/* Full-screen SVG Winter Landscape */
+.winter-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Snowfall Canvas */
+#snowCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Animated Chimney Smoke */
+.smoke-puff {
+    animation: riseSmoke 5s ease-in-out infinite;
+    transform-origin: center;
+    opacity: 0;
+}
+.smoke-puff.s2 { animation-delay: 1.6s; }
+.smoke-puff.s3 { animation-delay: 3.2s; }
+
+@keyframes riseSmoke {
+    0% {
+        transform: translate(0, 0) scale(0.7);
+        opacity: 0.45;
+    }
+    60% {
+        transform: translate(14px, -38px) scale(1.3);
+        opacity: 0.25;
+    }
+    100% {
+        transform: translate(28px, -78px) scale(1.7);
+        opacity: 0;
+    }
+}
+
+/* Warm Window Flicker */
+.cabin-window {
+    animation: warmGlow 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes warmGlow {
+    from { filter: drop-shadow(0 0 6px #ffbe55); opacity: 0.9; }
+    to { filter: drop-shadow(0 0 14px #ffd166); opacity: 1; }
+}
+
+/* Soft Drifting Clouds */
+.cloud-drift-1 { animation: driftRight 28s linear infinite alternate; }
+.cloud-drift-2 { animation: driftLeft 34s linear infinite alternate; }
+
+@keyframes driftRight {
+    from { transform: translateX(-18px); }
+    to { transform: translateX(22px); }
+}
+
+@keyframes driftLeft {
+    from { transform: translateX(18px); }
+    to { transform: translateX(-22px); }
+}
+
+/* Flash Messages */
+.auth-flash-wrap {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: min(92%, 440px);
+}
+
+.auth-flash {
+    padding: 12px 18px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 0.92rem;
+    text-align: center;
+    margin-bottom: 8px;
+    backdrop-filter: blur(12px);
+    background: rgba(220, 53, 69, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    animation: fadeDown 0.45s ease;
+}
+.auth-flash.success { background: rgba(25, 135, 84, 0.8); }
+.auth-flash.info { background: rgba(13, 110, 253, 0.78); }
+.auth-flash.warning { background: rgba(217, 119, 6, 0.82); }
+
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Center Frosted Glass Card */
+.glass-card {
+    position: relative;
+    z-index: 3;
+    width: min(92vw, 410px);
+    padding: 42px 36px 36px;
+    border-radius: 22px;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    background: linear-gradient(
+        180deg,
+        rgba(176, 132, 198, 0.32) 0%,
+        rgba(148, 88, 168, 0.46) 45%,
+        rgba(130, 128, 196, 0.38) 100%
+    );
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 24px 60px rgba(15, 8, 40, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    color: #fff;
+    animation: cardEntry 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardEntry {
+    from {
+        opacity: 0;
+        transform: translateY(34px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.glass-card h1 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 30px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.glass-card.register-card {
+    padding: 32px 34px 28px;
+}
+
+.glass-card.register-card h1 {
+    margin-bottom: 20px;
+}
+
+/* Underline Inputs (Floating Label Style) */
+.input-group-glass {
+    position: relative;
+    margin-bottom: 26px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.85);
+    transition: border-color 0.25s ease;
+}
+
+.register-card .input-group-glass {
+    margin-bottom: 20px;
+}
+
+.input-group-glass:focus-within {
+    border-bottom-color: #ffffff;
+    box-shadow: 0 6px 12px -8px rgba(255, 255, 255, 0.7);
+}
+
+.input-group-glass input,
+.input-group-glass select {
+    width: 100%;
+    padding: 12px 4px 8px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-size: 1rem;
+}
+
+.input-group-glass select option {
+    background: #3b1e6d;
+    color: #fff;
+}
+
+.input-group-glass label {
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.98rem;
+    font-weight: 500;
+    pointer-events: none;
+    transition: 0.25s ease;
+}
+
+.input-group-glass input:focus + label,
+.input-group-glass input:not(:placeholder-shown) + label,
+.input-group-glass.select-group label {
+    top: -6px;
+    font-size: 0.8rem;
+    color: #ffffff;
+    opacity: 0.95;
+}
+
+/* Remember & Forgot Row */
+.auth-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.86rem;
+    margin: -8px 0 26px;
+    gap: 10px;
+}
+
+.auth-options label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.auth-options input[type="checkbox"] {
+    accent-color: #fff;
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+}
+
+.auth-options a {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+
+.auth-options a:hover {
+    text-decoration: underline;
+    opacity: 0.9;
+}
+
+/* White Pill Primary Button */
+.btn-glass-pill {
+    width: 100%;
+    height: 46px;
+    border: none;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #1f1b2e;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn-glass-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3);
+    background: #f8f5ff;
+}
+
+.btn-glass-pill:active {
+    transform: translateY(0);
+}
+
+/* Switch Account Link */
+.auth-switch {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.auth-switch a {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    margin-left: 4px;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .glass-card {
+        padding: 34px 24px 28px;
+    }
+}

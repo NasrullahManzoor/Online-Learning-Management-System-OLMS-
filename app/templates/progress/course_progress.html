@@ -1,0 +1,508 @@
+{% extends "base.html" %}
+{% block title %}Student Progress - {{ course.title }}{% endblock %}
+
+{% block content %}
+<style>
+  .sp-wrapper {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .sp-back-btn {
+    border-radius: 999px;
+    font-size: 0.875rem;
+    padding: 0.35rem 1rem;
+  }
+  .sp-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e6ebf2;
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+  }
+  .sp-kpi-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .sp-icon-teal { background: #e6f7f5; color: #0f766e; }
+  .sp-icon-blue { background: #e8f1ff; color: #2563eb; }
+  .sp-icon-purple { background: #f3e8ff; color: #7c3aed; }
+  .sp-icon-amber { background: #fef3c7; color: #d97706; }
+
+  .sp-kpi-label {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin-bottom: 0.15rem;
+  }
+  .sp-kpi-value {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+
+  .sp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.5rem 0 1rem;
+  }
+  .sp-search-input {
+    max-width: 300px;
+    border-radius: 10px;
+    border: 1px solid #d7dfea;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.9rem;
+    background: #fff;
+  }
+  .sp-search-input:focus {
+    outline: none;
+    border-color: #0d9488;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+  }
+  .sp-filter-btn {
+    border: 1px solid #d7dfea;
+    background: #ffffff;
+    color: #334155;
+    border-radius: 999px;
+    padding: 0.35rem 0.95rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .sp-filter-btn:hover {
+    background: #f1f5f9;
+  }
+  .sp-filter-btn.active {
+    background: #0d9488;
+    border-color: #0d9488;
+    color: #ffffff;
+  }
+
+  .sp-list-card {
+    background: #ffffff;
+    border: 1px solid #e6ebf2;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+  }
+  .sp-student-item {
+    border-bottom: 1px solid #edf2f7;
+  }
+  .sp-student-item:last-child {
+    border-bottom: none;
+  }
+  .sp-student-row {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 1rem 1.35rem;
+    display: grid;
+    grid-template-columns: minmax(220px, 1.4fr) minmax(200px, 1.3fr) minmax(150px, auto) 24px;
+    align-items: center;
+    gap: 1.25rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .sp-student-row:hover {
+    background: #f8fafc;
+  }
+  .sp-student-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+  .sp-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  .sp-name {
+    font-weight: 600;
+    color: #0f172a;
+    font-size: 0.95rem;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sp-email {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sp-progress-wrap {
+    width: 100%;
+  }
+  .sp-progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #475569;
+    margin-bottom: 0.35rem;
+    font-weight: 500;
+  }
+  .sp-progress-track {
+    height: 8px;
+    background: #e9eef5;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .sp-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .sp-score-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill-excellent { background: #dcfce7; color: #166534; }
+  .pill-good      { background: #dbeafe; color: #1d4ed8; }
+  .pill-average   { background: #fef3c7; color: #92400e; }
+  .pill-low       { background: #fee2e2; color: #b91c1c; }
+  .pill-none      { background: #f1f5f9; color: #475569; }
+
+  .sp-chevron {
+    color: #64748b;
+    font-size: 0.9rem;
+    transition: transform 0.2s ease;
+    text-align: center;
+  }
+  .sp-student-item.open .sp-chevron {
+    transform: rotate(180deg);
+  }
+
+  .sp-detail-panel {
+    display: none;
+    background: #f4f7fb;
+    margin: 0 1.35rem 1rem 1.35rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+  }
+  .sp-student-item.open .sp-detail-panel {
+    display: block;
+  }
+  .sp-quiz-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .sp-quiz-row:last-child {
+    border-bottom: none;
+  }
+  .sp-quiz-title {
+    font-size: 0.88rem;
+    color: #1e293b;
+    font-weight: 500;
+  }
+  .sp-quiz-score {
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+  }
+
+  @media (max-width: 768px) {
+    .sp-student-row {
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+    }
+    .sp-progress-wrap {
+      grid-column: 1 / -1;
+    }
+    .sp-score-wrap {
+      grid-column: 1 / 2;
+    }
+  }
+</style>
+
+{% set total_lessons = course.lessons|length %}
+{% set total_quizzes = course.quizzes|length %}
+{% set student_list = progress_data if progress_data is defined else (rows if rows is defined else []) %}
+
+{# Calculate KPI counts safely in Jinja2 #}
+{% set ns = namespace(
+  sum_pct=0,
+  pct_count=0,
+  completed_cnt=0,
+  in_progress_cnt=0,
+  needs_attention_cnt=0
+) %}
+
+{% for item in student_list %}
+  {% set completed_l = item.completed_lessons if item.completed_lessons is defined else (item.lessons_completed if item.lessons_completed is defined else 0) %}
+  {% set lesson_pct = item.progress if item.progress is defined else (item.percent if item.percent is defined else ((completed_l / total_lessons * 100)|round(0) if total_lessons > 0 else 0)) %}
+  {% set q_list = item.quiz_scores if item.quiz_scores is defined else (item.attempts if item.attempts is defined else []) %}
+
+  {% set qns = namespace(score_sum=0, max_sum=0) %}
+  {% for q in q_list %}
+    {% set s_val = q.score|float %}
+    {% set m_val = (q.total_marks if q.total_marks is defined else (q.quiz.total_marks if q.quiz is defined else 0))|float %}
+    {% set qns.score_sum = qns.score_sum + s_val %}
+    {% set qns.max_sum = qns.max_sum + m_val %}
+  {% endfor %}
+  {% set avg_q = (qns.score_sum / qns.max_sum * 100)|round(0) if qns.max_sum > 0 else None %}
+
+  {% if avg_q is not none %}
+    {% set ns.sum_pct = ns.sum_pct + avg_q %}
+    {% set ns.pct_count = ns.pct_count + 1 %}
+  {% endif %}
+
+  {% if lesson_pct >= 100 %}
+    {% set ns.completed_cnt = ns.completed_cnt + 1 %}
+  {% elif avg_q is not none and avg_q < 50 %}
+    {% set ns.needs_attention_cnt = ns.needs_attention_cnt + 1 %}
+  {% else %}
+    {% set ns.in_progress_cnt = ns.in_progress_cnt + 1 %}
+  {% endif %}
+{% endfor %}
+
+{% set class_avg = (ns.sum_pct / ns.pct_count)|round(0)|int if ns.pct_count > 0 else 0 %}
+{% set avatar_colors = ['#0d9488', '#7c3aed', '#2563eb', '#ea580c', '#1e3a8a', '#db2777'] %}
+
+<div class="container py-4 sp-wrapper">
+  <div class="mb-3">
+    <a href="{{ url_for('courses.course_detail', course_id=course.id) }}" class="btn btn-outline-secondary btn-sm sp-back-btn">
+      ← Back to {{ course.title }}
+    </a>
+  </div>
+
+  <div class="mb-4">
+    <h1 class="h3 fw-bold text-dark mb-1">Student Progress</h1>
+    <p class="text-muted mb-0">Course: <strong>{{ course.title }}</strong></p>
+  </div>
+
+  <!-- 4 Summary KPI Cards -->
+  <div class="row g-3 mb-2">
+    <div class="col-6 col-lg-3">
+      <div class="sp-kpi-card">
+        <div class="sp-kpi-icon sp-icon-teal">👥</div>
+        <div>
+          <div class="sp-kpi-label">Enrolled Students</div>
+          <div class="sp-kpi-value">{{ student_list|length }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="sp-kpi-card">
+        <div class="sp-kpi-icon sp-icon-blue">📖</div>
+        <div>
+          <div class="sp-kpi-label">Total Lessons</div>
+          <div class="sp-kpi-value">{{ total_lessons }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="sp-kpi-card">
+        <div class="sp-kpi-icon sp-icon-purple">✅</div>
+        <div>
+          <div class="sp-kpi-label">Total Quizzes</div>
+          <div class="sp-kpi-value">{{ total_quizzes }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="sp-kpi-card">
+        <div class="sp-kpi-icon sp-icon-amber">📊</div>
+        <div>
+          <div class="sp-kpi-label">Class Average</div>
+          <div class="sp-kpi-value">{{ class_avg }}%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filter Toolbar -->
+  <div class="sp-toolbar">
+    <input type="text" id="spSearch" class="form-control sp-search-input" placeholder="Search student by name or email...">
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="sp-filter-btn active" data-filter="all">All ({{ student_list|length }})</button>
+      <button type="button" class="sp-filter-btn" data-filter="completed">Completed ({{ ns.completed_cnt }})</button>
+      <button type="button" class="sp-filter-btn" data-filter="in_progress">In Progress ({{ ns.in_progress_cnt }})</button>
+      <button type="button" class="sp-filter-btn" data-filter="needs_attention">Needs Attention ({{ ns.needs_attention_cnt }})</button>
+    </div>
+  </div>
+
+  <!-- Expandable Accordion Student List -->
+  <div class="sp-list-card" id="spList">
+    {% if student_list %}
+      {% for item in student_list %}
+        {% set st = item.student if item.student is defined else item %}
+        {% set completed_l = item.completed_lessons if item.completed_lessons is defined else (item.lessons_completed if item.lessons_completed is defined else 0) %}
+        {% set lesson_pct = (item.progress if item.progress is defined else (item.percent if item.percent is defined else ((completed_l / total_lessons * 100)|round(0) if total_lessons > 0 else 0)))|int %}
+        {% set q_list = item.quiz_scores if item.quiz_scores is defined else (item.attempts if item.attempts is defined else []) %}
+
+        {% set qns = namespace(score_sum=0, max_sum=0) %}
+        {% for q in q_list %}
+          {% set qns.score_sum = qns.score_sum + (q.score|float) %}
+          {% set qns.max_sum = qns.max_sum + ((q.total_marks if q.total_marks is defined else (q.quiz.total_marks if q.quiz is defined else 0))|float) %}
+        {% endfor %}
+        {% set avg_q = (qns.score_sum / qns.max_sum * 100)|round(0)|int if qns.max_sum > 0 else None %}
+
+        {% if lesson_pct >= 100 %}
+          {% set status_key = 'completed' %}
+          {% set bar_color = '#16a34a' %}
+        {% elif avg_q is not none and avg_q < 50 %}
+          {% set status_key = 'needs_attention' %}
+          {% set bar_color = '#0d9488' %}
+        {% else %}
+          {% set status_key = 'in_progress' %}
+          {% set bar_color = '#2563eb' %}
+        {% endif %}
+
+        {% if avg_q is none %}
+          {% set pill_cls = 'pill-none' %}
+          {% set pill_text = 'No Quizzes Yet' %}
+        {% elif avg_q >= 80 %}
+          {% set pill_cls = 'pill-excellent' %}
+          {% set pill_text = avg_q ~ '% - Excellent' %}
+        {% elif avg_q >= 65 %}
+          {% set pill_cls = 'pill-good' %}
+          {% set pill_text = avg_q ~ '% - Good' %}
+        {% elif avg_q >= 50 %}
+          {% set pill_cls = 'pill-average' %}
+          {% set pill_text = avg_q ~ '% - Average' %}
+        {% else %}
+          {% set pill_cls = 'pill-low' %}
+          {% set pill_text = avg_q ~ '% - Needs Work' %}
+        {% endif %}
+
+        <div class="sp-student-item {% if loop.first %}open{% endif %}"
+             data-status="{{ status_key }}"
+             data-search="{{ (st.name ~ ' ' ~ st.email)|lower }}">
+          <button type="button" class="sp-student-row" onclick="toggleStudentRow(this)">
+            <div class="sp-student-meta">
+              <span class="sp-avatar" data-bg="{{ avatar_colors[loop.index0 % avatar_colors|length] }}">
+                {{ st.name[0]|upper if st.name else 'S' }}
+              </span>
+              <div style="min-width:0;">
+                <p class="sp-name">{{ st.name }}</p>
+                <p class="sp-email">{{ st.email }}</p>
+              </div>
+            </div>
+
+            <div class="sp-progress-wrap">
+              <div class="sp-progress-labels">
+                <span>{{ completed_l }} / {{ total_lessons }} Lessons</span>
+                <span>{{ lesson_pct }}%</span>
+              </div>
+              <div class="sp-progress-track">
+                <div class="sp-progress-fill" data-width="{{ lesson_pct }}" data-bg="{{ bar_color }}"></div>
+              </div>
+            </div>
+
+            <div class="sp-score-wrap text-end">
+              <span class="sp-score-pill {{ pill_cls }}">{{ pill_text }}</span>
+            </div>
+
+            <span class="sp-chevron">▾</span>
+          </button>
+
+          <div class="sp-detail-panel">
+            {% if q_list %}
+              {% for q in q_list %}
+                {% set q_title = q.quiz_title if q.quiz_title is defined else (q.title if q.title is defined else (q.quiz.title if q.quiz is defined else 'Quiz')) %}
+                {% set q_score = q.score|float %}
+                {% set q_total = (q.total_marks if q.total_marks is defined else (q.quiz.total_marks if q.quiz is defined else 0))|float %}
+                {% set q_pct = (q_score / q_total * 100)|round(0)|int if q_total > 0 else 0 %}
+                <div class="sp-quiz-row">
+                  <span class="sp-quiz-title">📝 {{ q_title }}</span>
+                  <span class="sp-quiz-score {% if q_pct >= 80 %}pill-excellent{% elif q_pct >= 50 %}pill-average{% else %}pill-low{% endif %}">
+                    {{ '%.1f'|format(q_score) }} / {{ '%.1f'|format(q_total) }}
+                  </span>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="text-muted small">No quiz attempts recorded for this student yet.</div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="p-4 text-center text-muted">
+        No students are enrolled in this course yet.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  function toggleStudentRow(btn) {
+    btn.closest('.sp-student-item').classList.toggle('open');
+  }
+
+  (function () {
+    document.querySelectorAll('.sp-avatar[data-bg]').forEach(el => {
+      el.style.backgroundColor = el.dataset.bg;
+    });
+    document.querySelectorAll('.sp-progress-fill').forEach(el => {
+      el.style.width = (el.dataset.width || '0') + '%';
+      el.style.backgroundColor = el.dataset.bg || '#2563eb';
+    });
+
+    const searchInput = document.getElementById('spSearch');
+    const filterBtns = document.querySelectorAll('.sp-filter-btn');
+    const items = document.querySelectorAll('.sp-student-item');
+    let currentFilter = 'all';
+
+    function applyFilters() {
+      const term = (searchInput.value || '').trim().toLowerCase();
+      items.forEach(item => {
+        const matchesStatus = currentFilter === 'all' || item.dataset.status === currentFilter;
+        const matchesSearch = !term || (item.dataset.search || '').includes(term);
+        item.style.display = (matchesStatus && matchesSearch) ? '' : 'none';
+      });
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        applyFilters();
+      });
+    });
+  })();
+</script>
+{% endblock %}

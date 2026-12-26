@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-3">Create Quiz — {{ course.title }}</h2>
+
+  <form method="POST" id="quizForm">
+    <div class="mb-3">
+      <label class="form-label">Quiz Title</label>
+      <input type="text" name="title" class="form-control" required>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Time Limit (minutes)</label>
+        <input type="number" name="time_limit_minutes" class="form-control" value="15" min="1" required>
+      </div>
+      <div class="col-md-6 d-flex align-items-end">
+        <div class="form-check">
+          <input type="checkbox" name="shuffle_questions" class="form-check-input" id="shuffleCheck" checked>
+          <label class="form-check-label" for="shuffleCheck">Shuffle Questions</label>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h4 class="mb-0">MCQs & Custom Marks</h4>
+      <strong>Live Total Marks: <span id="liveTotal">0</span></strong>
+    </div>
+
+    <div id="questionsContainer">
+      <div class="card p-3 mb-3 question-block">
+        <div class="row g-2">
+          <div class="col-md-9">
+            <label class="form-label">Question Text</label>
+            <input type="text" name="question_text[]" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Marks (Decimal Allowed)</label>
+            <input type="number" name="marks[]" class="form-control q-marks" step="0.01" min="0.01" value="1.00" required>
+          </div>
+          <div class="col-md-6">
+            <input type="text" name="option_a[]" class="form-control" placeholder="Option A" required>
+          </div>
+          <div class="col-md-6">
+            <input type="text" name="option_b[]" class="form-control" placeholder="Option B" required>
+          </div>
+          <div class="col-md-6">
+            <input type="text" name="option_c[]" class="form-control" placeholder="Option C" required>
+          </div>
+          <div class="col-md-6">
+            <input type="text" name="option_d[]" class="form-control" placeholder="Option D" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Correct Option</label>
+            <select name="correct_option[]" class="form-select">
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-outline-secondary mb-3" id="addQuestionBtn">+ Add Another MCQ</button>
+    <div>
+      <button type="submit" class="btn btn-primary">Save Quiz</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const container = document.getElementById("questionsContainer");
+  const addBtn = document.getElementById("addQuestionBtn");
+  const liveTotal = document.getElementById("liveTotal");
+
+  function recalcTotal() {
+    let sum = 0;
+    document.querySelectorAll(".q-marks").forEach((input) => {
+      const val = parseFloat(input.value);
+      if (!Number.isNaN(val) && val > 0) sum += val;
+    });
+    liveTotal.textContent = Number(sum.toFixed(2));
+  }
+
+  addBtn.addEventListener("click", () => {
+    const first = container.querySelector(".question-block");
+    const clone = first.cloneNode(true);
+    clone.querySelectorAll("input[type='text']").forEach((el) => (el.value = ""));
+    clone.querySelector(".q-marks").value = "1.00";
+    container.appendChild(clone);
+    recalcTotal();
+  });
+
+  container.addEventListener("input", (e) => {
+    if (e.target.classList.contains("q-marks")) recalcTotal();
+  });
+
+  recalcTotal();
+</script>
+{% endblock %}

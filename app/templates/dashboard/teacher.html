@@ -1,0 +1,643 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - LMS{% endblock %}
+
+{% block content %}
+<style>
+    /* Executive Hero Banner */
+    .cmd-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 22px;
+        padding: 30px 34px;
+        color: #ffffff;
+        background: linear-gradient(120deg, #0f172a 0%, #1e2a78 55%, #3730a3 100%);
+        box-shadow: 0 20px 42px rgba(15, 23, 42, 0.24);
+    }
+
+    .cmd-hero::before {
+        content: "";
+        position: absolute;
+        width: 340px;
+        height: 340px;
+        border-radius: 50%;
+        border: 42px solid rgba(255, 255, 255, 0.045);
+        top: -130px;
+        left: 38%;
+        pointer-events: none;
+    }
+
+    .cmd-tag {
+        display: inline-block;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 5px 14px;
+        border-radius: 999px;
+        margin-bottom: 14px;
+    }
+
+    .cmd-btn-white {
+        background: #ffffff;
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 0.88rem;
+        border-radius: 10px;
+        padding: 9px 18px;
+        text-decoration: none;
+        display: inline-block;
+        border: none;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cmd-btn-white:hover {
+        color: #1e3a8a;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
+    }
+
+    .cmd-btn-ghost {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.88rem;
+        border-radius: 10px;
+        padding: 8px 18px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.2s ease;
+    }
+
+    .cmd-btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+    }
+
+    /* Right Frosted Pending Approvals Card */
+    .approval-alert-card {
+        background: rgba(255, 255, 255, 0.09);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: 16px;
+        padding: 20px 22px;
+    }
+
+    .amber-icon-sq {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #d97706;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .btn-amber-solid {
+        background: #d97706;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.86rem;
+        border-radius: 10px;
+        padding: 9px 14px;
+        text-align: center;
+        text-decoration: none;
+        display: block;
+        border: none;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-amber-solid:hover {
+        background: #b45309;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    /* Teacher KPI Cards */
+    .t-kpi-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 100%;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .t-kpi-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    .t-kpi-card.amber-top {
+        border-top: 4px solid #d97706;
+        padding-top: 17px;
+    }
+
+    .t-kpi-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .t-ic-blue { background: #eff6ff; color: #1d4ed8; }
+    .t-ic-indigo { background: #eef2ff; color: #4338ca; }
+    .t-ic-amber { background: #fef3c7; color: #d97706; }
+    .t-ic-violet { background: #f5f3ff; color: #7c3aed; }
+
+    .t-kpi-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 2px;
+    }
+
+    .t-kpi-val {
+        font-size: 1.48rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.15;
+    }
+
+    .t-kpi-sub {
+        font-size: 0.74rem;
+        color: #94a3b8;
+        margin-top: 2px;
+    }
+
+    /* Workspace Panels */
+    .t-panel {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 22px 24px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .t-panel-link {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #1e40af;
+        text-decoration: none;
+    }
+
+    .t-panel-link:hover {
+        color: #1d4ed8;
+        text-decoration: underline;
+    }
+
+    /* Horizontal Course Management Rows */
+    .t-course-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 15px 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #ffffff;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .t-course-row:hover {
+        border-color: #c7d2fe;
+        box-shadow: 0 8px 20px rgba(30, 64, 175, 0.08);
+    }
+
+    .t-course-badge {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .ic-shield { background: linear-gradient(135deg, #4338ca, #6366f1); }
+    .ic-network { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+    .ic-lock { background: linear-gradient(135deg, #475569, #64748b); }
+    .ic-book { background: linear-gradient(135deg, #1e3a8a, #3b82f6); }
+
+    .btn-row-progress {
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #1e3a8a;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 6px 13px;
+        border-radius: 8px;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+    }
+
+    .btn-row-progress:hover {
+        background: #eff6ff;
+        border-color: #93c5fd;
+        color: #1d4ed8;
+    }
+
+    .btn-row-manage {
+        background: #1e40af;
+        border: 1px solid #1e40af;
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 6px 14px;
+        border-radius: 8px;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+    }
+
+    .btn-row-manage:hover {
+        background: #1e3a8a;
+        border-color: #1e3a8a;
+        color: #ffffff;
+    }
+
+    /* Enrollment Queue */
+    .queue-count-pill {
+        background: #fef3c7;
+        color: #b45309;
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+        margin-left: 6px;
+    }
+
+    .queue-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .queue-item:last-child {
+        border-bottom: none;
+        padding-bottom: 2px;
+    }
+
+    .queue-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #eef2ff;
+        color: #4338ca;
+        font-weight: 700;
+        font-size: 0.86rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .btn-q-approve {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 7px;
+        transition: all 0.15s ease;
+    }
+
+    .btn-q-approve:hover {
+        background: #16a34a;
+        color: #ffffff;
+        border-color: #16a34a;
+    }
+
+    .btn-q-reject {
+        background: #ffffff;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 7px;
+        transition: all 0.15s ease;
+    }
+
+    .btn-q-reject:hover {
+        background: #dc2626;
+        color: #ffffff;
+        border-color: #dc2626;
+    }
+
+    /* Quiz Performance Horizontal Bars */
+    .perf-track {
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .perf-fill {
+        height: 100%;
+        width: 0;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #4338ca 0%, #6366f1 100%);
+        transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+</style>
+
+<!-- 1. EXECUTIVE HERO BANNER + PENDING APPROVALS CARD -->
+<section class="cmd-hero mb-4">
+    <div class="row g-4 align-items-center position-relative" style="z-index: 1;">
+        <div class="col-lg-7">
+            <span class="cmd-tag">Instructor Command Center</span>
+            <h1 class="fw-bold mb-2" style="font-size: clamp(1.6rem, 2.5vw, 2.15rem);">
+                Welcome back, {{ current_user.name }}!
+            </h1>
+            <p class="mb-4 opacity-75" style="font-size: 0.95rem;">
+                Manage your courses, approve students, and track class performance.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('courses.create_course') }}" class="cmd-btn-white">+ Create Course</a>
+                <a href="{{ url_for('enrollments.teacher_requests') }}" class="cmd-btn-ghost">View Requests</a>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="approval-alert-card">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <span class="amber-icon-sq">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-white-50 fw-bold" style="font-size: 0.7rem; letter-spacing: 0.8px;">
+                            PENDING APPROVALS
+                        </div>
+                        <div class="fw-bold fs-5 text-white">
+                            {% if pending_requests_count > 0 %}
+                                {{ pending_requests_count }} Student{{ 's' if pending_requests_count != 1 else '' }} Waiting
+                            {% else %}
+                                All Caught Up
+                            {% endif %}
+                        </div>
+                        <div class="small text-white-50 text-truncate">{{ pending_courses_summary }}</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('enrollments.teacher_requests') }}" class="btn-amber-solid">
+                    Review Requests
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. ROW OF 4 TEACHER KPI CARDS -->
+<section class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="t-kpi-card">
+            <div class="t-kpi-icon t-ic-blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+            </div>
+            <div>
+                <div class="t-kpi-label">My Courses</div>
+                <div class="t-kpi-val">{{ total_courses }}</div>
+                <div class="t-kpi-sub">All published</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="t-kpi-card">
+            <div class="t-kpi-icon t-ic-indigo">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+            </div>
+            <div>
+                <div class="t-kpi-label">Enrolled Students</div>
+                <div class="t-kpi-val">{{ total_students }}</div>
+                <div class="t-kpi-sub">Across {{ total_courses }} course{{ 's' if total_courses != 1 else '' }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="t-kpi-card amber-top">
+            <div class="t-kpi-icon t-ic-amber">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+            </div>
+            <div>
+                <div class="t-kpi-label">Pending Requests</div>
+                <div class="t-kpi-val">{{ pending_requests_count }}</div>
+                <div class="t-kpi-sub">{{ 'Action needed' if pending_requests_count > 0 else 'All clear' }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="t-kpi-card">
+            <div class="t-kpi-icon t-ic-violet">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                    <polyline points="17 6 23 6 23 12"></polyline>
+                </svg>
+            </div>
+            <div>
+                <div class="t-kpi-label">Avg Class Score</div>
+                <div class="t-kpi-val">{{ avg_class_score ~ '%' if avg_class_score is not none else '—' }}</div>
+                <div class="t-kpi-sub">From recent quizzes</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. ASYMMETRICAL 65 / 35 WORKSPACE -->
+<section class="row g-4 align-items-start">
+    <!-- Left Column: Horizontal Course Management Rows -->
+    <div class="col-lg-8">
+        <div class="t-panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">My Courses</h5>
+                <a href="{{ url_for('courses.list_courses') }}" class="t-panel-link">Manage all</a>
+            </div>
+
+            {% if course_rows %}
+                <div class="d-flex flex-column gap-3">
+                    {% for c in course_rows %}
+                        <div class="t-course-row flex-wrap flex-sm-nowrap">
+                            <div class="d-flex align-items-center gap-3 min-w-0">
+                                <div class="t-course-badge ic-{{ c.icon_type }}">
+                                    {% if c.icon_type == 'shield' %}
+                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                        </svg>
+                                    {% elif c.icon_type == 'network' %}
+                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="9" y="2" width="6" height="6" rx="1"></rect>
+                                            <rect x="16" y="16" width="6" height="6" rx="1"></rect>
+                                            <rect x="2" y="16" width="6" height="6" rx="1"></rect>
+                                            <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path>
+                                            <path d="M12 12V8"></path>
+                                        </svg>
+                                    {% elif c.icon_type == 'lock' %}
+                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                        </svg>
+                                    {% else %}
+                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                                        </svg>
+                                    {% endif %}
+                                </div>
+
+                                <div class="min-w-0">
+                                    <div class="fw-bold text-dark text-truncate">{{ c.title }}</div>
+                                    <div class="small text-muted">
+                                        {{ c.student_count }} Student{{ 's' if c.student_count != 1 else '' }}
+                                        · {{ c.lesson_count }} Lesson{{ 's' if c.lesson_count != 1 else '' }}
+                                        · {{ c.quiz_count }} Quiz{{ 'zes' if c.quiz_count != 1 else '' }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2 flex-shrink-0 ms-auto">
+                                <a href="{{ url_for('progress.course_progress', course_id=c.id) }}" class="btn-row-progress">
+                                    Progress
+                                </a>
+                                <a href="{{ url_for('courses.course_detail', course_id=c.id) }}" class="btn-row-manage">
+                                    Manage
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <h6 class="fw-bold text-dark mb-1">No courses created yet</h6>
+                    <p class="small text-muted mb-3">Create your first course to add lessons, quizzes, and enroll students.</p>
+                    <a href="{{ url_for('courses.create_course') }}" class="btn-row-manage d-inline-block px-4 py-2">
+                        + Create Course
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Column: Enrollment Queue + Quiz Performance -->
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <!-- Top Right: Live Enrollment Queue -->
+        <div class="t-panel">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="d-flex align-items-center">
+                    <h5 class="fw-bold mb-0">Enrollment Queue</h5>
+                    <span class="queue-count-pill">{{ pending_requests_count }}</span>
+                </div>
+                <a href="{{ url_for('enrollments.teacher_requests') }}" class="t-panel-link">View all</a>
+            </div>
+
+            {% if pending_preview %}
+                <div>
+                    {% for req in pending_preview %}
+                        <div class="queue-item">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <span class="queue-avatar">{{ req.student.name[0]|upper }}</span>
+                                <div class="min-w-0">
+                                    <div class="fw-bold text-dark small text-truncate">{{ req.student.name }}</div>
+                                    <div class="text-muted text-truncate" style="font-size: 0.74rem; max-width: 140px;">
+                                        {{ req.course.title }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <form method="POST" class="d-inline-flex gap-1 flex-shrink-0">
+                                <button type="submit"
+                                        formaction="{{ url_for('enrollments.review_request', enrollment_id=req.id, action='approve') }}"
+                                        class="btn-q-approve">
+                                    Approve
+                                </button>
+                                <button type="submit"
+                                        formaction="{{ url_for('enrollments.review_request', enrollment_id=req.id, action='reject') }}"
+                                        class="btn-q-reject"
+                                        title="Reject Request">
+                                    ×
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-muted small text-center py-4">
+                    No pending enrollment requests right now.
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Bottom Right: Quiz Performance Horizontal Bars -->
+        <div class="t-panel">
+            <h5 class="fw-bold mb-3">Quiz Performance</h5>
+
+            {% if quiz_performance %}
+                <div class="d-flex flex-column gap-3">
+                    {% for item in quiz_performance %}
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center small mb-1 gap-2">
+                                <span class="fw-semibold text-dark text-truncate" title="{{ item.full_title }}">
+                                    {{ item.title }}
+                                </span>
+                                <span class="fw-bold text-dark flex-shrink-0">
+                                    {{ item.avg_percent ~ '%' if item.avg_percent is not none else 'No attempts' }}
+                                </span>
+                            </div>
+                            <div class="perf-track">
+                                <div class="perf-fill" data-percent="{{ item.avg_percent or 0 }}"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-muted small text-center py-3">
+                    Add a course and quiz to view class scores.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".perf-fill").forEach(function (bar) {
+            const pct = Math.min(Math.max(Number(bar.dataset.percent) || 0, 0), 100);
+            requestAnimationFrame(function () {
+                bar.style.width = pct + "%";
+            });
+        });
+    });
+</script>
+{% endblock %}

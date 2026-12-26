@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }} - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('courses.course_detail', course_id=course.id) }}" class="btn btn-sm btn-outline-secondary">
+        ← Back to {{ course.title }}
+    </a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div>
+                <span class="badge bg-primary mb-2">Lesson #{{ lesson.order_no }}</span>
+                <h2 class="mb-1">{{ lesson.title }}</h2>
+                <p class="text-muted mb-0">Course: {{ course.title }}</p>
+            </div>
+
+            {% if is_owner %}
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('lessons.edit_lesson', lesson_id=lesson.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                    <form method="POST" action="{{ url_for('lessons.delete_lesson', lesson_id=lesson.id) }}"
+                          onsubmit="return confirm('Delete this lesson and all its materials?');">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </div>
+            {% elif current_user.role == 'student' %}
+                <form method="POST" action="{{ url_for('progress.toggle_lesson', lesson_id=lesson.id) }}">
+                    {% if is_completed %}
+                        <button type="submit" class="btn btn-sm btn-success">✓ Completed</button>
+                    {% else %}
+                        <button type="submit" class="btn btn-sm btn-outline-success">Mark as Completed</button>
+                    {% endif %}
+                </form>
+            {% endif %}
+        </div>
+
+        <hr>
+        <div style="white-space: pre-line;">
+            {{ lesson.content or 'No content added yet.' }}
+        </div>
+    </div>
+</div>
+
+<!-- Learning Materials Section -->
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h4 class="mb-3">Learning Materials</h4>
+
+        {% if materials %}
+            <div class="list-group mb-4">
+                {% for mat in materials %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            {% if mat.file_type == 'video_link' %}
+                                <span class="badge bg-danger me-2">VIDEO</span>
+                            {% else %}
+                                <span class="badge bg-secondary text-uppercase me-2">{{ mat.file_type }}</span>
+                            {% endif %}
+                            <strong>{{ mat.title }}</strong>
+                        </div>
+
+                        <div class="d-flex gap-2 align-items-center">
+                            {% if mat.file_type == 'video_link' %}
+                                <a href="{{ mat.file_path }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                                    Open Video
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('lessons.download_material', material_id=mat.id) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    View
+                                </a>
+                                <a href="{{ url_for('lessons.download_material', material_id=mat.id, download=1) }}" class="btn btn-sm btn-primary">
+                                    Download
+                                </a>
+                            {% endif %}
+
+                            {% if is_owner %}
+                                <form method="POST" action="{{ url_for('lessons.delete_material', material_id=mat.id) }}"
+                                      onsubmit="return confirm('Delete this material?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info mb-4">No materials uploaded for this lesson yet.</div>
+        {% endif %}
+
+        {% if is_owner %}
+            <hr>
+            <h5 class="mb-3">Add Material</h5>
+            <form method="POST" action="{{ url_for('lessons.add_material', lesson_id=lesson.id) }}" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label">Material Title</label>
+                    <input type="text" name="title" class="form-control" placeholder="e.g. Chapter 1 Slides" maxlength="150" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Upload File <small class="text-muted">(pdf, doc, docx, ppt, pptx, png, jpg, txt — max 16 MB)</small></label>
+                    <input type="file" name="file" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">OR Video Link <small class="text-muted">(optional, e.g. YouTube URL)</small></label>
+                    <input type="url" name="video_link" class="form-control" placeholder="https://www.youtube.com/watch?v=...">
+                </div>
+                <button type="submit" class="btn btn-success">+ Add Material</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

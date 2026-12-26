@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}My Courses - LMS{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">My Courses</h2>
+
+{% if enrollments %}
+    <div class="row g-3">
+        {% for item in enrollments %}
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h5 class="fw-bold mb-0">{{ item.course.title }}</h5>
+                                <small class="text-muted">Instructor: {{ item.course.teacher.name }}</small>
+                            </div>
+                            {% if item.status == 'active' %}
+                                <span class="badge bg-success">Enrolled</span>
+                            {% elif item.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% else %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-auto pt-3">
+                            {% if item.status == 'active' %}
+                                <a href="{{ url_for('courses.course_detail', course_id=item.course.id) }}" class="btn btn-sm btn-primary">
+                                    Open Course →
+                                </a>
+                            {% elif item.status == 'pending' %}
+                                <span class="small text-muted">Waiting for teacher approval.</span>
+                            {% else %}
+                                <span class="small text-danger">Request was rejected by the teacher.</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        You have not requested any courses yet. <a href="{{ url_for('courses.list_courses') }}">Browse courses</a> to get started.
+    </div>
+{% endif %}
+{% endblock %}
