@@ -5,3 +5,4 @@ PyMySQL
 Flask-Login
 python-dotenv
 cryptography
+gunicorn
